@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кто ты в фэнтези?</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #e8e2d0;
+    background: radial-gradient(1200px 800px at 20% -10%, #1c2233 0%, #12151c 60%, #0d0f14 100%);
+  }
+  #app {
+    width: 100%;
+    max-width: 680px;
+    background: rgba(30, 35, 48, 0.92);
+    border: 1px solid #2a3142;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #e0b04c; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; margin: 18px 0 6px; }
+  p { line-height: 1.5; }
+  .muted { color: #9aa0ad; font-size: .95rem; }
+  .small { font-size: .85rem; }
+  .hero, .big-emoji { font-size: 4rem; text-align: center; margin-bottom: 8px; }
+
+  .counter { font-size: .85rem; color: #9aa0ad; margin-bottom: 10px; }
+  .qtext { font-size: 1.35rem; margin: 0 0 22px; }
+
+  .opt {
+    display: block; width: 100%; text-align: left;
+    background: #262c3b; border: 1px solid #343c50; border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 10px;
+    color: #e8e2d0; font-size: 1rem; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  .opt:hover { background: #2f3647; border-color: #e0b04c; }
+  .opt:active { transform: translateY(1px); }
+  .opt strong { color: #e0b04c; }
+  .opt .sub { display: block; margin-top: 3px; color: #9aa0ad; font-size: .88rem; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid .opt { margin-bottom: 0; }
+
+  .primary {
+    background: #e0b04c; color: #14161d; border: none; border-radius: 12px;
+    padding: 14px 20px; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+    width: 100%; margin-top: 8px;
+  }
+  .primary:hover { background: #f0c268; }
+
+  .ghost {
+    background: transparent; border: 1px solid #343c50; color: #9aa0ad;
+    border-radius: 12px; padding: 12px 16px; cursor: pointer; margin-top: 16px; width: 100%;
+  }
+  .ghost:hover { color: #e8e2d0; border-color: #e0b04c; }
+
+  label { display: block; text-align: left; font-size: .9rem; color: #9aa0ad; margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 12px 14px; background: #262c3b; border: 1px solid #343c50;
+    border-radius: 12px; color: #e8e2d0; font-size: 1rem;
+  }
+  input:focus { outline: none; border-color: #e0b04c; }
+  textarea {
+    width: 100%; min-height: 260px; padding: 14px; background: #14161d;
+    border: 1px solid #343c50; border-radius: 12px; color: #d8d2c0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85rem; line-height: 1.5; resize: vertical; margin-bottom: 8px;
+  }
+
+  .result { text-align: center; }
+  .result .desc { text-align: left; font-size: 1.02rem; }
+  .classes { color: #9aa0ad; font-size: 1.05rem; margin-bottom: 14px; }
+  .summary-chip {
+    display: inline-block; margin: 4px; padding: 10px 16px;
+    background: #262c3b; border: 1px solid #343c50; border-radius: 12px;
+    text-align: center;
+  }
+  .summary-chip strong { display: block; color: #e0b04c; }
+  .summary-chip small { color: #9aa0ad; }
+  hr { border: none; border-top: 1px solid #2a3142; margin: 24px 0; }
+
+  details.more { margin-top: 14px; }
+  details.more summary { cursor: pointer; color: #9aa0ad; font-size: .95rem; padding: 8px 0; }
+  details.more summary:hover { color: #e0b04c; }
+  details.more .options { margin-top: 10px; }
+
+  .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .cand { background: #262c3b; border: 1px solid #343c50; border-radius: 12px; padding: 5px; text-align: center; }
+  .cand-img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 18%; border-radius: 9px; background: #1a1f2b; }
+  .cand-name { font-size: .78rem; color: #c7bfa8; margin-top: 4px; line-height: 1.15; overflow-wrap: anywhere; word-break: break-word; hyphens: auto; }
+  .art-big { width: 150px; max-width: 55%; margin: 0 auto 12px; }
+  .art-big img { display: block; width: 100%; height: auto; border-radius: 14px; }
+  .race-fallback .ghost { margin-top: 10px; font-size: .9rem; }
+  .credit { margin: 4px 0 0; text-align: center; }
+  .credit a { color: #e0b04c; }
+  .char-name { font-size: 2.2rem; }
+  .name-box { margin: 18px 0 8px; padding: 18px; border: 1px solid #e0b04c; border-radius: 14px; background: rgba(224, 176, 76, 0.07); text-align: left; }
+  .name-box label { margin: 0 0 8px; color: #e0b04c; font-size: 1rem; font-weight: 600; }
+  .name-box .req { color: #ffb5a0; }
+  .name-input { font-size: 1.25rem; padding: 14px 16px; background: #14161d; }
+  .name-error { min-height: 1.2em; margin-top: 6px; color: #ff9a8a; font-size: .9rem; }
+  .name-hint { margin-top: 4px; }
+  .name-hint a { color: #e0b04c; }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .cand-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- Классы ---------- */
+
+const CLASSES = {
+  bard:      { name: 'Бард',      emoji: '🎭', desc: 'Слово и музыка — твоё оружие. Вдохновляешь друзей, лечишь, переубеждаешь и немного колдуешь.' },
+  rogue:     { name: 'Плут',      emoji: '🗡️', desc: 'Скрытность, ловкость рук, обман и удар в спину. Ты решаешь проблемы, пока другие их не заметили.' },
+  fighter:   { name: 'Воин',      emoji: '⚔️', desc: 'Мастер боевых искусств: любое оружие и любая тактика. Надёжная сила отряда.' },
+  barbarian: { name: 'Варвар',    emoji: '🪓', desc: 'Ярость и напор. Чем злее бой, тем сильнее твой удар — и тем труднее тебя остановить.' },
+  paladin:   { name: 'Паладин',   emoji: '🛡️', desc: 'Воин со священной клятвой: защищаешь слабых, лечишь и караешь во имя идеала.' },
+  monk:      { name: 'Монах',     emoji: '👊', desc: 'Дисциплина тела и духа. Ты бьёшься голыми руками, быстр и неуловим.' },
+  wizard:    { name: 'Волшебник', emoji: '🪄', desc: 'Магия из книг и упорной учёбы. Ты знаешь много и умеешь ещё больше — стоит только прочесть.' },
+  sorcerer:  { name: 'Чародей',   emoji: '🔥', desc: 'Магия у тебя в крови — врождённая и мощная. Ты чувствуешь её всем собой.' },
+  warlock:   { name: 'Колдун',    emoji: '👁️', desc: 'Твоя сила — договор с потусторонним покровителем.' },
+  cleric:    { name: 'Жрец',      emoji: '☀️', desc: 'Проводник божественной воли: лечишь, защищаешь и караешь во имя своего бога.' },
+  druid:     { name: 'Друид',     emoji: '🌿', desc: 'Служитель природы: повелеваешь зверями и стихиями, умеешь становиться зверем.' },
+  ranger:    { name: 'Следопыт',  emoji: '🏹', desc: 'Охотник и стрелок, близкий к природе. Выслеживаешь врагов и бьёшь издалека.' }
+};
+
+const CLASS_IDS = Object.keys(CLASSES);
+
+/* ============================================================================
+   ТЕКСТЫ ВОПРОСОВ — РЕДАКТИРУЙТЕ ЗДЕСЬ
+   ----------------------------------------------------------------------------
+   q   — текст вопроса
+   a[] — варианты ответа по порядку.
+
+   ВАЖНО: количество и порядок вариантов менять нельзя — к ним привязаны
+   наборы классов (CLASS_SETS) и рас (RACE_SETS) ниже. Меняйте только строки.
+   В комментариях справа подсказка: какие классы (или расы) остаются после ответа.
+   Тексты подклассов — в SUBCLASSES, подрас — в SUBRACES, мировоззрений — в
+   ALIGNMENT_OPTIONS (ниже).
+   ============================================================================ */
+
+const CLASS_TEXT = {
+  magic: {
+    q: 'Насколько тебе нужна магия?',
+    a: [
+      'Магия — это вся моя жизнь',                  // волшебник, чародей, жрец, друид, бард, колдун
+      'Немного магии мне хватит',                   // паладин, следопыт, монах
+      'Мне и без магии хорошо'                      // плут, воин, варвар
+    ]
+  },
+  a_source: {
+    q: 'Где источник твоей силы?',
+    a: [
+      'Во мне и моих знаниях',                     // волшебник, чародей, бард
+      'В чём-то большем, чем я'                     // жрец, друид, колдун
+    ]
+  },
+  a_origin: {
+    q: 'Как тебе досталась эта сила?',
+    a: [
+      'Упорной учёбой: книги, формулы, практика',   // волшебник
+      'Она со мной с рождения — в крови',            // чародей
+      'Она раскрылась вместе с музыкальным талантом' // бард
+    ]
+  },
+  a_patron: {
+    q: 'Кто даёт тебе эту силу?',
+    a: [
+      'Бог или светлый идеал',                      // жрец
+      'Природа и её духи',                           // друид
+      'Мистическая сущность из иного мира'          // колдун
+    ]
+  },
+  c_who: {
+    q: 'Чему ты служишь?',
+    a: [
+      'Чему-то большему: вере или природе',         // паладин, следопыт
+      'Только собственному телу и духу'             // монах
+    ]
+  },
+  c_which: {
+    q: 'Что тебе ближе?',
+    a: [
+      'Клятва, свет и защита слабых',               // паладин
+      'Лес, лук и верный зверь'                     // следопыт
+    ]
+  },
+  d_how: {
+    q: 'Как ты обычно побеждаешь?',
+    a: [
+      'Головой: план, хитрость, тень',              // плут
+      'Телом: напор и сталь'                        // воин, варвар
+    ]
+  },
+  d_rage: {
+    q: 'Что ведёт тебя в бою?',
+    a: [
+      'Годы тренировок, техника и сталь',           // воин
+      'Ярость и звериная злоба'                     // варвар
+    ]
+  }
+};
+
+const RACE_TEXT = {
+  size: {
+    q: 'Какой у тебя примерно рост и сложение?',
+    a: [
+      'Выше и крупнее человека',                    // орк, полуорк, драконорожденный
+      'Ниже человека',                              // гном, полурослик, дварф
+      'Примерно как человек'                        // человек, эльф, полуэльф, тифлинг
+    ]
+  },
+  tall: {
+    q: 'Что в тебе сразу бросается в глаза?',
+    a: [
+      'Огромные клыки и звериная мощь',             // орк
+      'Могучая фигура, но лицо человеческое',       // полуорк
+      'Чешуя и драконья морда'                      // драконорожденный
+    ]
+  },
+  short: {
+    q: 'Какой у тебя характер?',
+    a: [
+      'Добродушный домосед, люблю поесть и уют',    // полурослик
+      'Любопытный изобретатель, всё чиню и придумываю', // гном
+      'Упрямый и крепкий, с бородой и молотом'      // дварф
+    ]
+  },
+  normal: {
+    q: 'Что ты видишь в зеркале?',
+    a: [
+      'Самое обычное человеческое лицо',            // человек
+      'Острые уши, изящные черты, долгая жизнь',    // эльф, полуэльф
+      'Рога, хвост и что-то демоническое'           // тифлинг
+    ]
+  },
+  elfblood: {
+    q: 'Кто ты по крови?',
+    a: [
+      'Чистокровный эльф',                          // эльф
+      'Наполовину эльф, наполовину человек'         // полуэльф
+    ]
+  }
+};
+
+/* ---------- ВЕТВЛЕНИЕ: какие классы/расы остаются после каждого ответа ---------- */
+/* Формат: вопрос → массив наборов, строго в порядке вариантов из ..._TEXT.     */
+
+const CLASS_SETS = {
+  magic: [
+    ['wizard', 'sorcerer', 'cleric', 'druid', 'warlock', 'bard'],
+    ['paladin', 'ranger', 'monk'],
+    ['rogue', 'fighter', 'barbarian']
+  ],
+  a_source: [
+    ['wizard', 'sorcerer', 'bard'],
+    ['cleric', 'druid', 'warlock']
+  ],
+  a_origin: [
+    ['wizard'],
+    ['sorcerer'],
+    ['bard']
+  ],
+  a_patron: [
+    ['cleric'],
+    ['druid'],
+    ['warlock']
+  ],
+  c_who: [
+    ['paladin', 'ranger'],
+    ['monk']
+  ],
+  c_which: [
+    ['paladin'],
+    ['ranger']
+  ],
+  d_how: [
+    ['rogue'],
+    ['fighter', 'barbarian']
+  ],
+  d_rage: [
+    ['fighter'],
+    ['barbarian']
+  ]
+};
+
+const RACE_SETS = {
+  size: [
+    ['orc', 'halforc', 'dragonborn'],
+    ['gnome', 'halfling', 'dwarf'],
+    ['human', 'elf', 'halfelf', 'tiefling']
+  ],
+  tall: [
+    ['orc'],
+    ['halforc'],
+    ['dragonborn']
+  ],
+  short: [
+    ['halfling'],
+    ['gnome'],
+    ['dwarf']
+  ],
+  normal: [
+    ['human'],
+    ['elf', 'halfelf'],
+    ['tiefling']
+  ],
+  elfblood: [
+    ['elf'],
+    ['halfelf']
+  ]
+};
+
+function buildQuestionBank(texts, sets) {
+  const bank = {};
+  Object.keys(texts).forEach(function (id) {
+    bank[id] = {
+      text: texts[id].q,
+      options: texts[id].a.map(function (t, i) {
+        return { text: t, set: sets[id][i] };
+      })
+    };
+  });
+  return bank;
+}
+
+const CLASS_QUESTIONS = buildQuestionBank(CLASS_TEXT, CLASS_SETS);
+const RACE_QUESTIONS = buildQuestionBank(RACE_TEXT, RACE_SETS);
+
+function keyOf(ids) { return ids.slice().sort().join(','); }
+
+const CLASS_FLOW = {};
+CLASS_FLOW[keyOf(CLASS_IDS)] = 'magic';
+CLASS_FLOW[keyOf(['wizard', 'sorcerer', 'bard', 'warlock', 'cleric', 'druid'])] = 'a_source';
+CLASS_FLOW[keyOf(['wizard', 'sorcerer', 'bard'])] = 'a_origin';
+CLASS_FLOW[keyOf(['cleric', 'druid', 'warlock'])] = 'a_patron';
+CLASS_FLOW[keyOf(['paladin', 'ranger', 'monk'])] = 'c_who';
+CLASS_FLOW[keyOf(['paladin', 'ranger'])] = 'c_which';
+CLASS_FLOW[keyOf(['rogue', 'fighter', 'barbarian'])] = 'd_how';
+CLASS_FLOW[keyOf(['fighter', 'barbarian'])] = 'd_rage';
+
+function classQuestionFor(cands) {
+  return CLASS_FLOW[keyOf(cands)] || null;
+}
+
+/* ---------- Расы ---------- */
+
+const RACES = [
+  { id: 'human', name: 'Человек', desc: 'Люди — самая многочисленная и разнообразная раса.',
+    img: 'races/human.jpg', source: 'https://dnd.su/race/81-human/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-human-names.php' },
+  { id: 'elf', name: 'Эльф', desc: 'Изящные и ловкие, живут сотни лет, ценят красоту и знание.',
+    img: 'races/elf.jpg', source: 'https://dnd.su/race/79-elf/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-elf-names.php' },
+  { id: 'halfelf', name: 'Полуэльф', desc: 'Наследие людей и эльфов, вечные скитальцы.',
+    img: 'races/halfelf.jpg', source: 'https://dnd.su/race/84-half-elf/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-half-elf-names.php' },
+  { id: 'dwarf', name: 'Дварф', desc: 'Крепкие горцы, отличные кузнецы и воины.',
+    img: 'races/dwarf.jpg', source: 'https://dnd.su/race/78-dwarf/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-dwarf-names.php' },
+  { id: 'gnome', name: 'Гном', desc: 'Маленькие любопытные изобретатели.',
+    img: 'races/gnome.jpg', source: 'https://dnd.su/race/83-gnome/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-gnome-names.php' },
+  { id: 'halfling', name: 'Полурослик', desc: 'Добродушные фермеры, ценят уют и выпечку.',
+    img: 'races/halfling.jpg', source: 'https://dnd.su/race/80-halfling/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-halfling-names.php' },
+  { id: 'orc', name: 'Орк', desc: 'Огромные и грубые, живут силой и яростью.',
+    img: 'races/orc.jpg', source: 'https://dnd.su/race/187-orc/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-orc-names.php' },
+  { id: 'halforc', name: 'Полуорк', desc: 'Сильные и выносливые, но умеют держать себя в руках.',
+    img: 'races/halforc.jpg', source: 'https://dnd.su/race/85-half-orc/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-half-orc-names.php' },
+  { id: 'tiefling', name: 'Тифлинг', desc: 'С демонической кровью: рога, хвост, тёмная магия.',
+    img: 'races/tiefling.jpg', source: 'https://dnd.su/race/86-tiefling/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-tiefling-names.php' },
+  { id: 'dragonborn', name: 'Драконорожденный', desc: 'Гордые люди-ящеры. Цвет чешуи задаёт их стихию — и дыхание, и стойкость к ней.',
+    img: 'races/dragonborn.jpg', source: 'https://dnd.su/race/82-dragonborn/',
+    namegen: 'https://www.fantasynamegenerators.com/dnd-dragonborn-names.php' }
+];
+
+const RACE_BY_ID = {};
+RACES.forEach(function (r) { RACE_BY_ID[r.id] = r; });
+const RACE_IDS = RACES.map(function (r) { return r.id; });
+
+const RACE_SPECIAL = {
+  surprise: { name: 'Не знаю — пусть мастер удивит', desc: 'Мастер подберёт расу под твоего героя.' },
+  exotic: { name: 'Хочу что-то экзотическое', desc: 'Мастер предложит варианты из дополнений.' }
+};
+
+function raceInfo(id) {
+  return RACE_BY_ID[id] || RACE_SPECIAL[id] || null;
+}
+
+const RACE_FLOW = {};
+RACE_FLOW[keyOf(RACE_IDS)] = 'size';
+RACE_FLOW[keyOf(['orc', 'halforc', 'dragonborn'])] = 'tall';
+RACE_FLOW[keyOf(['gnome', 'halfling', 'dwarf'])] = 'short';
+RACE_FLOW[keyOf(['human', 'elf', 'halfelf', 'tiefling'])] = 'normal';
+RACE_FLOW[keyOf(['elf', 'halfelf'])] = 'elfblood';
+
+function raceQuestionFor(cands) {
+  return RACE_FLOW[keyOf(cands)] || null;
+}
+
+/* ---------- Подклассы (выбираются с 1 уровня) ---------- */
+
+const SUBCLASSES = {
+  sorcerer: {
+    q: 'Как проявляется твой дар?',
+    options: [
+      { id: 'draconic', name: 'Драконья кровь', text: 'В роду был дракон: чешуя-броня и дыхание стихией' },
+      { id: 'wild', name: 'Дикая магия', text: 'Магия бьёт через край и иногда выходит из-под контроля' },
+      { id: 'divine', name: 'Божественная душа', text: 'В твоей крови искра божественного: лечишь и караешь', extra: true },
+      { id: 'shadow', name: 'Магия тени', text: 'Твоя сила родом из мира теней: мрак, смерть и несчастье', extra: true },
+      { id: 'storm', name: 'Магия бури', text: 'В тебе бушует гроза: ветер, гром и молнии', extra: true },
+      { id: 'aberrant', name: 'Аберрантный разум', text: 'Твой разум коснулся чуждых сил: телепатия и псионика', extra: true },
+      { id: 'clockwork', name: 'Душа механизма', text: 'В тебе порядок космоса: шестерни, часы и равновесие', extra: true }
+    ]
+  },
+  cleric: {
+    q: 'Каким делом тебе ближе служить?',
+    options: [
+      { id: 'life', name: 'Жизнь', text: 'Исцелять и защищать живое' },
+      { id: 'light', name: 'Свет', text: 'Гнать тьму огнём и сиянием' },
+      { id: 'knowledge', name: 'Знание', text: 'Искать истину и хранить тайны' },
+      { id: 'nature', name: 'Природа', text: 'Служить лесу и его зверям' },
+      { id: 'tempest', name: 'Буря', text: 'Греметь громом и молниями' },
+      { id: 'trickery', name: 'Обман', text: 'Хитрить, путать следы и водить за нос' },
+      { id: 'war', name: 'Война', text: 'Бить и побеждать во славу своего бога' },
+      { id: 'death', name: 'Смерть', text: 'Власть над мёртвыми и угасанием жизни', extra: true },
+      { id: 'arcana', name: 'Тайные знания', text: 'Магия как путь к божественному', extra: true },
+      { id: 'forge', name: 'Кузница', text: 'Огонь горна: металл, броня и созидание', extra: true },
+      { id: 'grave', name: 'Могила', text: 'Страж порога между жизнью и смертью', extra: true },
+      { id: 'order', name: 'Порядок', text: 'Закон, дисциплина и подчинение', extra: true },
+      { id: 'peace', name: 'Мир', text: 'Согласие и единство, а не война', extra: true },
+      { id: 'twilight', name: 'Сумерки', text: 'Сон, ночь и защита на границе света и тьмы', extra: true }
+    ]
+  },
+  warlock: {
+    q: 'Кто твой покровитель?',
+    options: [
+      { id: 'fiend', name: 'Исчадие', text: 'Демон или дьявол: сила в обмен на услугу' },
+      { id: 'archfey', name: 'Архифея', text: 'Капризная и прекрасная владычица фей' },
+      { id: 'greatoldone', name: 'Великий Древний', text: 'Нечто из-за грани мира, чуждое всему' },
+      { id: 'undying', name: 'Бессмертный', text: 'Древняя сила, не знающая смерти', extra: true },
+      { id: 'celestial', name: 'Небожитель', text: 'Ангел или светлая сила: свет и исцеление', extra: true },
+      { id: 'hexblade', name: 'Проклятый клинок', text: 'Разумный меч из тени: оружие и проклятия', extra: true },
+      { id: 'fathomless', name: 'Бездонный', text: 'Хозяин глубин: холод, тьма и щупальца', extra: true },
+      { id: 'genie', name: 'Джинн', text: 'Могущественный дух стихии: желания и стихийная магия', extra: true },
+      { id: 'undead', name: 'Нежить', text: 'Мёртвый повелитель: ужас и некромантия', extra: true }
+    ]
+  },
+  paladin: {
+    q: 'Какая клятва ведёт тебя?',
+    options: [
+      { id: 'devotion', name: 'Клятва преданности', text: 'Честь, добродетель и защита слабых.' },
+      { id: 'ancients', name: 'Клятва древних', text: 'Свет жизни, радость и живая природа.' },
+      { id: 'vengeance', name: 'Клятва мести', text: 'Покарать злодеев, чего бы это ни стоило.' },
+      { id: 'crown', name: 'Клятва короны', text: 'Закон, верность и порядок.', extra: true },
+      { id: 'redemption', name: 'Клятва искупления', text: 'Милосердие и второй шанс.', extra: true },
+      { id: 'conquest', name: 'Клятва покорения', text: 'Сила, порядок и власть.', extra: true },
+      { id: 'glory', name: 'Клятва славы', text: 'Подвиги, героизм и слава.', extra: true },
+      { id: 'watchers', name: 'Клятва смотрителей', text: 'Защита мира от планарных угроз.', extra: true },
+      { id: 'oathbreaker', name: 'Клятвопреступник', text: 'Паладин, отрекшийся от света и ушедший во тьму.', extra: true }
+    ]
+  }
+};
+
+/* ---------- Подрасы: выбираются после расы ---------- */
+
+const SUBRACES = {
+  elf: {
+    q: 'Какой ты эльф?',
+    options: [
+      { id: 'high', name: 'Высший эльф', text: 'Умный и ловкий, дружит с магией и знанием.' },
+      { id: 'wood', name: 'Лесной эльф', text: 'Быстрый и скрытный, знает лесные тропы.' },
+      { id: 'drow', name: 'Тёмный эльф (дроу)', text: 'Тёмная кожа, белые волосы, врождённая магия тьмы.' },
+      { id: 'sea', name: 'Морской эльф', text: 'Живёт в море, дышит под водой.', extra: true },
+      { id: 'shadar', name: 'Шадар-кай', text: 'Эльф из Царства Теней, ходит сквозь тени.', extra: true },
+      { id: 'eladrin', name: 'Эладрин', text: 'Эльф из Страны Фей: нрав меняется с временем года.', extra: true },
+      { id: 'pale', name: 'Бледный эльф', text: 'Бледный эльф с севера: зоркий и удачливый.', extra: true }
+    ]
+  },
+  dwarf: {
+    q: 'Какой ты дварф?',
+    options: [
+      { id: 'hill', name: 'Холмовой дварф', text: 'Мудрый и стойкий, славится крепким здоровьем.' },
+      { id: 'mountain', name: 'Горный дварф', text: 'Сильный и выносливый, привык к суровой жизни в горах.' },
+      { id: 'duergar', name: 'Дуэргар', text: 'Серый подземный дварф: видит в темноте и умеет становиться невидимым.', extra: true }
+    ]
+  },
+  halfling: {
+    q: 'Какой ты полурослик?',
+    options: [
+      { id: 'lightfoot', name: 'Легконогий', text: 'Обаятельный и ловкий, легко прячется.' },
+      { id: 'stout', name: 'Коренастый', text: 'Крепче и выносливее других, устойчив к яду.' },
+      { id: 'ghostwise', name: 'Призрачный полурослик', text: 'Умеет говорить мысленно, без слов.', extra: true },
+      { id: 'lotusden', name: 'Лотосденский полурослик', text: 'Живёт в лесу и дружит с природой.', extra: true }
+    ]
+  },
+  gnome: {
+    q: 'Какой ты гном?',
+    options: [
+      { id: 'forest', name: 'Лесной гном', text: 'Любит природу и умеет создавать иллюзии.' },
+      { id: 'rock', name: 'Скальный гном', text: 'Изобретательный мастер и механик.' },
+      { id: 'deep', name: 'Глубинный гном', text: 'Подземный гном: видит в темноте и умеет оставаться незаметным.', extra: true }
+    ]
+  },
+  dragonborn: {
+    q: 'Какой у тебя цвет чешуи?',
+    hint: 'Цвет чешуи определяет стихию твоего дыхания и стойкость к ней.',
+    options: [
+      { id: 'black', name: 'Чёрный', text: 'Стихия — кислота.' },
+      { id: 'blue', name: 'Синий', text: 'Стихия — электричество.' },
+      { id: 'green', name: 'Зелёный', text: 'Стихия — яд.' },
+      { id: 'red', name: 'Красный', text: 'Стихия — огонь.' },
+      { id: 'white', name: 'Белый', text: 'Стихия — холод.' },
+      { id: 'brass', name: 'Латунный', text: 'Стихия — огонь.' },
+      { id: 'bronze', name: 'Бронзовый', text: 'Стихия — электричество.' },
+      { id: 'copper', name: 'Медный', text: 'Стихия — кислота.' },
+      { id: 'silver', name: 'Серебряный', text: 'Стихия — холод.' },
+      { id: 'gold', name: 'Золотой', text: 'Стихия — огонь.' }
+    ]
+  },
+  tiefling: {
+    q: 'Чья кровь течёт в твоих жилах?',
+    hint: 'От кровной линии зависит твоё дьявольское наследие.',
+    options: [
+      { id: 'asmodeus', name: 'Асмодей', text: 'Владыка Девяти Преисподних: сила, обаяние и огонь.' },
+      { id: 'baalzebul', name: 'Вельзевул', text: 'Владыка мух: лесть, ложь и болезни.' },
+      { id: 'glasya', name: 'Гласия', text: 'Принцесса Преисподней: преступления и интриги.' },
+      { id: 'dispater', name: 'Диспатер', text: 'Владыка Железного города: порядок и гордость.' },
+      { id: 'zariel', name: 'Зариэль', text: 'Падший ангел: война, ярость и бой.' },
+      { id: 'levistus', name: 'Левистус', text: 'Владыка льда: холод, месть и обещания.' },
+      { id: 'mammon', name: 'Маммон', text: 'Владыка жадности: золото, сделки и богатство.' },
+      { id: 'mephistopheles', name: 'Мефистофель', text: 'Владыка заговоров: тайные знания и огонь.' },
+      { id: 'fierna', name: 'Фьёрна', text: 'Владычица желаний: очарование и пламя.' },
+      { id: 'faerun', name: 'Тифлинг Фаэруна', text: 'Вариант из Sword Coast: необычная внешность и черты на выбор.', extra: true }
+    ]
+  }
+};
+
+/* Драконий предок чародея («Драконья кровь») — те же 10 цветов, что у драконорожденного. */
+const DRAGON_ANCESTORS = SUBRACES.dragonborn.options;
+
+/* ---------- Мировоззрение: прямой выбор ---------- */
+
+const ALIGNMENT_OPTIONS = [
+  { id: 'lg', name: 'Законопослушный добрый', desc: 'Помогаешь другим и действуешь по правилам.' },
+  { id: 'ng', name: 'Нейтральный добрый', desc: 'Помогаешь другим, даже если для этого надо обойти правила.' },
+  { id: 'cg', name: 'Хаотичный добрый', desc: 'Помогаешь другим любыми средствами, плевав на законы.' },
+  { id: 'ln', name: 'Законопослушный нейтральный', desc: 'Главное — своё благо, но честно, по правилам.' },
+  { id: 'tn', name: 'Абсолютно нейтральный', desc: 'Своё благо, правила — по обстоятельствам.' },
+  { id: 'cn', name: 'Хаотичный нейтральный', desc: 'Своё благо любыми средствами.' },
+  { id: 'le', name: 'Законопослушный злой', desc: 'Вредишь другим, но в рамках правил.' },
+  { id: 'ne', name: 'Нейтральный злой', desc: 'Вредишь, когда это выгодно.' },
+  { id: 'ce', name: 'Хаотичный злой', desc: 'Вредишь всем и плевал на всё.' },
+  { id: 'unknown', name: 'Пока не знаю', desc: 'Решим по ходу игры.' }
+];
+
+function alignmentInfo() {
+  const a = ALIGNMENT_OPTIONS.find(function (x) { return x.id === state.alignment; });
+  return a || ALIGNMENT_OPTIONS[ALIGNMENT_OPTIONS.length - 1];
+}
+
+/* ---------- Состояние ---------- */
+
+const state = {
+  phase: 'intro',
+  classCandidates: [],
+  classStack: [],
+  classId: null,
+  subclass: null,
+  dragonAncestor: null,
+  raceCandidates: [],
+  raceStack: [],
+  race: null,
+  subrace: null,
+  alignment: null,
+  charName: ''
+};
+
+/* ---------- Класс: отсечение ---------- */
+
+function startQuiz() {
+  state.phase = 'class';
+  state.classCandidates = CLASS_IDS.slice();
+  state.classStack = [];
+  state.classId = null;
+  state.subclass = null;
+  state.dragonAncestor = null;
+  state.raceCandidates = [];
+  state.raceStack = [];
+  state.race = null;
+  state.subrace = null;
+  state.alignment = null;
+  state.charName = '';
+  render();
+}
+
+function pickClassAnswer(i) {
+  const q = CLASS_QUESTIONS[classQuestionFor(state.classCandidates)];
+  const opt = q.options[i];
+  state.classStack.push(state.classCandidates);
+  state.classCandidates = state.classCandidates.filter(function (id) {
+    return opt.set.indexOf(id) !== -1;
+  });
+  if (state.classCandidates.length === 1) {
+    state.classId = state.classCandidates[0];
+    state.phase = 'classResult';
+  } else {
+    state.phase = 'class';
+  }
+  render();
+}
+
+function goBackClass() {
+  if (state.classStack.length === 0) return;
+  state.classCandidates = state.classStack.pop();
+  state.classId = null;
+  state.subclass = null;
+  state.phase = 'class';
+  render();
+}
+
+function renderClassQuestion(app) {
+  const q = CLASS_QUESTIONS[classQuestionFor(state.classCandidates)];
+  const opts = q.options.map(function (o, idx) {
+    return '<button class="opt" onclick="pickClassAnswer(' + idx + ')">' + o.text + '</button>';
+  }).join('');
+  const back = state.classStack.length > 0
+    ? '<button class="ghost" onclick="goBackClass()">← Назад</button>'
+    : '';
+  app.innerHTML =
+    '<div class="counter">Подбираем класс · осталось ' + state.classCandidates.length +
+      ' из ' + CLASS_IDS.length + '</div>' +
+    '<h2 class="qtext">' + q.text + '</h2>' +
+    '<div class="options">' + opts + '</div>' +
+    back;
+}
+
+function renderClassResult(app) {
+  const c = CLASSES[state.classId];
+  app.innerHTML =
+    '<div class="result">' +
+      '<div class="big-emoji">' + c.emoji + '</div>' +
+      '<h1>Твой класс — ' + c.name + '</h1>' +
+      '<p class="desc">' + c.desc + '</p>' +
+      '<button class="primary" onclick="afterClassChosen()">Дальше →</button>' +
+      '<button class="ghost" onclick="goBackClass()">← Ответить иначе</button>' +
+    '</div>';
+}
+
+function afterClassChosen() {
+  if (SUBCLASSES[state.classId]) {
+    state.phase = 'subclass';
+    render();
+  } else {
+    beginRace();
+  }
+}
+
+/* ---------- Подкласс ---------- */
+
+function subclassOptionHtml(o) {
+  return '<button class="opt" onclick="pickSubclass(\'' + o.id + '\')">' +
+    '<strong>' + o.name + '</strong><span class="sub">' + o.text + '</span>' +
+    '</button>';
+}
+
+function renderSubclass(app) {
+  const sc = SUBCLASSES[state.classId];
+  const main = sc.options.filter(function (o) { return !o.extra; });
+  const extra = sc.options.filter(function (o) { return o.extra; });
+  const mainHtml = main.map(subclassOptionHtml).join('');
+  const extraHtml = extra.length
+    ? '<details class="more"><summary>Показать варианты из дополнений (' + extra.length + ')</summary>' +
+      '<div class="options">' + extra.map(subclassOptionHtml).join('') + '</div>' +
+      '</details>'
+    : '';
+  app.innerHTML =
+    '<div class="counter">Подкласс</div>' +
+    '<h2 class="qtext">' + sc.q + '</h2>' +
+    '<div class="options">' + mainHtml + '</div>' +
+    extraHtml;
+}
+
+function pickSubclass(id) {
+  state.subclass = id;
+  state.dragonAncestor = null;
+  if (state.classId === 'sorcerer' && id === 'draconic') {
+    state.phase = 'dragonAncestor';
+    render();
+  } else {
+    beginRace();
+  }
+}
+
+function getSubclassOption() {
+  const sc = SUBCLASSES[state.classId];
+  if (!sc) return null;
+  return sc.options.find(function (o) { return o.id === state.subclass; }) || null;
+}
+
+function getDragonAncestorOption() {
+  if (!state.dragonAncestor) return null;
+  return DRAGON_ANCESTORS.find(function (o) { return o.id === state.dragonAncestor; }) || null;
+}
+
+function dragonAncestorOptionHtml(o) {
+  return '<button class="opt" onclick="pickDragonAncestor(\'' + o.id + '\')">' +
+    '<strong>' + o.name + '</strong><span class="sub">' + o.text + '</span>' +
+    '</button>';
+}
+
+function renderDragonAncestor(app) {
+  const opts = DRAGON_ANCESTORS.map(dragonAncestorOptionHtml).join('');
+  app.innerHTML =
+    '<div class="counter">Драконий предок</div>' +
+    '<h2 class="qtext">Какой дракон — твой предок?</h2>' +
+    '<p class="muted">От предка зависит стихия твоей магии.</p>' +
+    '<div class="options">' + opts + '</div>' +
+    '<button class="ghost" onclick="backToSubclass()">← Назад</button>';
+}
+
+function pickDragonAncestor(id) {
+  state.dragonAncestor = id;
+  beginRace();
+}
+
+function backToSubclass() {
+  state.phase = 'subclass';
+  render();
+}
+
+/* ---------- Раса: отсечение + портреты ---------- */
+
+function beginRace() {
+  state.phase = 'race';
+  state.raceCandidates = RACE_IDS.slice();
+  state.raceStack = [];
+  state.race = null;
+  state.subrace = null;
+  render();
+}
+
+function pickRaceAnswer(i) {
+  const q = RACE_QUESTIONS[raceQuestionFor(state.raceCandidates)];
+  const opt = q.options[i];
+  state.raceStack.push(state.raceCandidates);
+  state.raceCandidates = state.raceCandidates.filter(function (id) {
+    return opt.set.indexOf(id) !== -1;
+  });
+  state.subrace = null;
+  if (state.raceCandidates.length === 1) {
+    state.race = state.raceCandidates[0];
+    state.phase = 'raceResult';
+  } else {
+    state.phase = 'race';
+  }
+  render();
+}
+
+function goBackRace() {
+  if (state.raceStack.length === 0) return;
+  state.raceCandidates = state.raceStack.pop();
+  state.race = null;
+  state.subrace = null;
+  state.phase = 'race';
+  render();
+}
+
+function chooseRaceSpecial(id) {
+  state.race = id;
+  state.subrace = null;
+  state.phase = 'raceResult';
+  render();
+}
+
+/* ---------- Подраса: вопрос после расы ---------- */
+
+function subraceOptionHtml(o) {
+  return '<button class="opt" onclick="pickSubrace(\'' + o.id + '\')">' +
+    '<strong>' + o.name + '</strong><span class="sub">' + o.text + '</span>' +
+    '</button>';
+}
+
+function getSubraceOption() {
+  const sr = SUBRACES[state.race];
+  if (!sr) return null;
+  return sr.options.find(function (o) { return o.id === state.subrace; }) || null;
+}
+
+function renderSubrace(app) {
+  const sr = SUBRACES[state.race];
+  const main = sr.options.filter(function (o) { return !o.extra; });
+  const extra = sr.options.filter(function (o) { return o.extra; });
+  const mainHtml = main.map(subraceOptionHtml).join('');
+  const extraHtml = extra.length
+    ? '<details class="more"><summary>Показать варианты из дополнений (' + extra.length + ')</summary>' +
+      '<div class="options">' + extra.map(subraceOptionHtml).join('') + '</div>' +
+      '</details>'
+    : '';
+  app.innerHTML =
+    '<div class="counter">Подраса</div>' +
+    '<h2 class="qtext">' + sr.q + '</h2>' +
+    (sr.hint ? '<p class="muted">' + sr.hint + '</p>' : '') +
+    '<div class="options">' + mainHtml + '</div>' +
+    extraHtml +
+    '<button class="ghost" onclick="backToRace()">← Назад</button>';
+}
+
+function pickSubrace(id) {
+  state.subrace = id;
+  goAlignment();
+}
+
+function goAfterRace() {
+  if (SUBRACES[state.race]) {
+    state.phase = 'subrace';
+    render();
+  } else {
+    goAlignment();
+  }
+}
+
+function renderRaceQuestion(app) {
+  const q = RACE_QUESTIONS[raceQuestionFor(state.raceCandidates)];
+  const cands = state.raceCandidates.map(function (id) {
+    const r = RACE_BY_ID[id];
+    return '<div class="cand"><img class="cand-img" src="' + r.img + '" alt="' + r.name + '" loading="lazy">' +
+      '<div class="cand-name">' + r.name + '</div></div>';
+  }).join('');
+  const opts = q.options.map(function (o, idx) {
+    return '<button class="opt" onclick="pickRaceAnswer(' + idx + ')">' + o.text + '</button>';
+  }).join('');
+  const back = state.raceStack.length > 0
+    ? '<button class="ghost" onclick="goBackRace()">← Назад</button>'
+    : '';
+  app.innerHTML =
+    '<div class="counter">Раса · осталось ' + state.raceCandidates.length +
+      ' из ' + RACE_IDS.length + '</div>' +
+    '<div class="cand-grid">' + cands + '</div>' +
+    '<h2 class="qtext">' + q.text + '</h2>' +
+    '<div class="options">' + opts + '</div>' +
+    back +
+    '<div class="race-fallback">' +
+      '<button class="ghost" onclick="chooseRaceSpecial(\'surprise\')">Не знаю — пусть мастер удивит</button>' +
+      '<button class="ghost" onclick="chooseRaceSpecial(\'exotic\')">Хочу что-то экзотическое из дополнений</button>' +
+    '</div>' +
+    '<p class="credit small">Портреты — <a href="https://dnd.su/race/" target="_blank" rel="noopener">dnd.su</a></p>';
+}
+
+function renderRaceResult(app) {
+  const r = raceInfo(state.race);
+  const img = r.img
+    ? '<div class="art-big"><img src="' + r.img + '" alt="' + r.name + '"></div>'
+    : '';
+  const credit = r.source
+    ? '<p class="credit small">Портрет — <a href="' + r.source + '" target="_blank" rel="noopener">dnd.su</a></p>'
+    : '';
+  app.innerHTML =
+    '<div class="result">' +
+      img +
+      '<h1>Твоя раса — ' + r.name + '</h1>' +
+      '<p class="desc">' + r.desc + '</p>' +
+      credit +
+      '<button class="primary" onclick="goAfterRace()">Дальше →</button>' +
+      '<button class="ghost" onclick="goBackRace()">← Ответить иначе</button>' +
+    '</div>';
+}
+
+/* ---------- Мировоззрение ---------- */
+
+function goAlignment() {
+  state.phase = 'alignment';
+  render();
+}
+
+function renderAlignment(app) {
+  const opts = ALIGNMENT_OPTIONS.map(function (a) {
+    return '<button class="opt" onclick="pickAlignment(\'' + a.id + '\')">' +
+      '<strong>' + a.name + '</strong><span class="sub">' + a.desc + '</span>' +
+      '</button>';
+  }).join('');
+  app.innerHTML =
+    '<div class="counter">Мировоззрение</div>' +
+    '<h2 class="qtext">Какое у тебя мировоззрение?</h2>' +
+    '<p class="muted">Выбери, что ближе. Можно поменять по ходу игры.</p>' +
+    '<div class="options">' + opts + '</div>' +
+    '<button class="ghost" onclick="backToRace()">← Назад</button>';
+}
+
+function pickAlignment(id) {
+  state.alignment = id;
+  state.phase = 'name';
+  render();
+}
+
+function backToRace() {
+  state.phase = 'raceResult';
+  render();
+}
+
+function backToAlignment() {
+  state.phase = 'alignment';
+  render();
+}
+
+function currentNamegenUrl() {
+  const r = RACE_BY_ID[state.race];
+  return (r && r.namegen) ? r.namegen : 'https://www.fantasynamegenerators.com/';
+}
+
+function escAttr(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function onNameInput(v) {
+  state.charName = v;
+  const err = document.getElementById('name-error');
+  if (err) err.textContent = '';
+}
+
+function nameKeyDown(e) {
+  if (e.key === 'Enter') submitName();
+}
+
+function submitName() {
+  const input = document.getElementById('f-char');
+  const name = input ? input.value.trim() : '';
+  if (!name) {
+    const err = document.getElementById('name-error');
+    if (err) err.textContent = 'Без имени никак — придумай или сгенерируй.';
+    if (input) input.focus();
+    return;
+  }
+  state.charName = name;
+  state.phase = 'result';
+  render();
+}
+
+function renderName(app) {
+  const gen = currentNamegenUrl();
+  app.innerHTML =
+    '<div class="counter">Последний шаг</div>' +
+    '<h2 class="qtext">Как зовут твоего героя?</h2>' +
+    '<p class="muted">Это самое важное поле: именно именем героя тебя будут звать за столом.</p>' +
+    '<div class="name-box">' +
+      '<label for="f-char">Имя персонажа <span class="req">*</span></label>' +
+      '<input id="f-char" class="name-input" autocomplete="off" oninput="onNameInput(this.value)" onkeydown="nameKeyDown(event)" placeholder="Например: Ариан Ветрогон" value="' + escAttr(state.charName) + '">' +
+      '<div class="name-error" id="name-error"></div>' +
+    '</div>' +
+    '<p class="muted small name-hint">Нет идей? <a href="' + gen + '" target="_blank" rel="noopener">Сгенерировать имя →</a></p>' +
+    '<button class="primary" onclick="submitName()">Готово →</button>' +
+    '<button class="ghost" onclick="backToAlignment()">← Назад</button>';
+}
+
+/* ---------- Итог ---------- */
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function buildSummary() {
+  const cls = CLASSES[state.classId];
+  const sub = getSubclassOption();
+  const dragon = getDragonAncestorOption();
+  const race = raceInfo(state.race);
+  const subrace = getSubraceOption();
+  const align = alignmentInfo();
+
+  const lines = [];
+  lines.push('—— КТО ТЫ В ФЭНТЕЗИ ——');
+  lines.push('');
+  lines.push('Имя персонажа: ' + state.charName);
+  lines.push('');
+  lines.push('Класс: ' + cls.name);
+  if (sub) lines.push('Подкласс: ' + sub.name + ' — ' + sub.text);
+  if (dragon) lines.push('Драконий предок: ' + dragon.name + ' — ' + dragon.text);
+  lines.push('Раса: ' + race.name);
+  if (subrace) lines.push('Подраса: ' + subrace.name + ' — ' + subrace.text);
+  lines.push('Мировоззрение: ' + align.name + ' — ' + align.desc);
+  lines.push('');
+  const name = val('f-name');
+  if (name) lines.push('Игрок: ' + name);
+  const vibe = val('f-vibe');
+  const notWant = val('f-not');
+  if (vibe) lines.push('Вайб: ' + vibe);
+  if (notWant) lines.push('Не хочет играть: ' + notWant);
+  return lines.join('\n');
+}
+
+function updateSummary() {
+  const el = document.getElementById('summary');
+  if (el) el.value = buildSummary();
+}
+
+function flashCopied() {
+  const el = document.getElementById('copied');
+  if (el) {
+    el.textContent = 'Скопировано!';
+    setTimeout(function () { el.textContent = ''; }, 2000);
+  }
+}
+
+function copySummary() {
+  const text = buildSummary();
+  function fallback() {
+    const ta = document.getElementById('summary');
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+    flashCopied();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(flashCopied).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function renderResult(app) {
+  const cls = CLASSES[state.classId];
+  const sub = getSubclassOption();
+  const dragon = getDragonAncestorOption();
+  const race = raceInfo(state.race);
+  const subrace = getSubraceOption();
+  const align = alignmentInfo();
+  const raceImg = race.img
+    ? '<div class="art-big"><img src="' + race.img + '" alt="' + race.name + '"></div>'
+    : '';
+  const raceCredit = race.source
+    ? '<p class="credit small">Портрет — <a href="' + race.source + '" target="_blank" rel="noopener">dnd.su</a></p>'
+    : '';
+
+  app.innerHTML =
+    '<div class="result">' +
+      '<div class="big-emoji">' + cls.emoji + '</div>' +
+      '<h1 class="char-name">' + escAttr(state.charName) + '</h1>' +
+      '<div class="classes">' + cls.name + ' · ' + race.name + '</div>' +
+      '<p class="desc">' + cls.desc + '</p>' +
+      (sub ? '<div class="summary-chip"><strong>' + sub.name + '</strong><small>подкласс</small></div>' : '') +
+      (dragon ? '<div class="summary-chip"><strong>' + dragon.name + '</strong><small>драконий предок</small></div>' : '') +
+      raceImg +
+      raceCredit +
+      '<div>' +
+        (subrace ? '<div class="summary-chip"><strong>' + subrace.name + '</strong><small>подраса</small></div>' : '') +
+        '<div class="summary-chip"><strong>' + race.name + '</strong><small>раса</small></div>' +
+        '<div class="summary-chip"><strong>' + align.name + '</strong><small>' + align.desc + '</small></div>' +
+      '</div>' +
+      '<p class="muted small" style="margin-top:12px">Мировоззрение можно поменять по ходу игры.</p>' +
+      '<hr>' +
+      '<h3>Пара слов мастеру</h3>' +
+      '<p class="muted">Необязательно, но поможет мастеру собрать героя под тебя.</p>' +
+      '<label>Как к тебе обращаться (твоё имя)</label>' +
+      '<input id="f-name" oninput="updateSummary()" placeholder="Например: Аня">' +
+      '<label>Какой «вайб» хочешь?</label>' +
+      '<input id="f-vibe" oninput="updateSummary()" placeholder="Мрачный герой, весёлый авантюрист, таинственный незнакомец…">' +
+      '<label>Чего точно НЕ хочешь играть?</label>' +
+      '<input id="f-not" oninput="updateSummary()" placeholder="Класс, раса, роль — что угодно">' +
+      '<h3>Сводка для мастера</h3>' +
+      '<p class="muted">Скопируй и отправь мастеру.</p>' +
+      '<textarea id="summary" readonly></textarea>' +
+      '<button class="primary" onclick="copySummary()">Скопировать</button>' +
+      '<div class="muted small" id="copied"></div>' +
+      '<button class="ghost" onclick="startQuiz()">Пройти ещё раз</button>' +
+    '</div>';
+  updateSummary();
+}
+
+/* ---------- Рендер ---------- */
+
+function render() {
+  const app = document.getElementById('app');
+  if (state.phase === 'intro') return renderIntro(app);
+  if (state.phase === 'class') return renderClassQuestion(app);
+  if (state.phase === 'classResult') return renderClassResult(app);
+  if (state.phase === 'subclass') return renderSubclass(app);
+  if (state.phase === 'dragonAncestor') return renderDragonAncestor(app);
+  if (state.phase === 'race') return renderRaceQuestion(app);
+  if (state.phase === 'raceResult') return renderRaceResult(app);
+  if (state.phase === 'subrace') return renderSubrace(app);
+  if (state.phase === 'alignment') return renderAlignment(app);
+  if (state.phase === 'name') return renderName(app);
+  if (state.phase === 'result') return renderResult(app);
+}
+
+function renderIntro(app) {
+  app.innerHTML =
+    '<div class="hero">⚔️</div>' +
+    '<h1>Кто ты в фэнтези?</h1>' +
+    '<p>Небольшой тест для тех, кто ещё не знает, кем хочет играть. Здесь нет правильных ответов — просто отвечай, как чувствуешь. Каждый ответ отсекает лишние варианты, пока не останется твой герой.</p>' +
+    '<p class="muted">Пара минут · в конце узнаешь своего героя: класс, расу и мировоззрение</p>' +
+    '<button class="primary" onclick="startQuiz()">Начать</button>';
+}
+
+render();
+</script>
+</body>
+</html>
