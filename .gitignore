@@ -1,2 +1,5 @@
 *.pdf
 level-2/
+_site/
+.DS_Store
+.chrome-profile/

@@ -97,6 +97,27 @@ fantasynamegenerators.com для выбранной расы (или общий,
 - **Ссылкой:** залить на GitHub Pages / Netlify Drop / любой хостинг вместе с
   папкой `races/` и кинуть URL.
 
+### Деплой на GitHub Pages
+
+В репозитории уже лежит workflow `.github/workflows/pages.yml`: на каждый push
+в `main` он собирает сайт из `index.html` + `races/` и выкладывает его на
+GitHub Pages.
+
+1. Создай репозиторий на GitHub и запушь туда ветку `main`:
+   ```bash
+   git remote add origin git@github.com:<USER>/<REPO>.git
+   git push -u origin main
+   ```
+2. В репозитории: **Settings → Pages → Build and deployment → Source: GitHub
+   Actions**.
+3. После push сайт появится по адресу `https://<USER>.github.io/<REPO>/`.
+   Запустить деплой вручную: **Actions → Deploy to GitHub Pages → Run workflow**.
+
+Альтернатива без Actions: **Settings → Pages → Deploy from a branch →
+`main` / `(root)`** — в корне лежит `.nojekyll`. Workflow-вариант
+предпочтительнее: на сайт попадают только `index.html` и `races/`, без
+остальных файлов репозитория.
+
 ### Как править под себя
 
 Всё редактируется текстом в начале `<script>`:
@@ -107,8 +128,9 @@ fantasynamegenerators.com для выбранной расы (или общий,
 - `CLASS_SETS` / `RACE_SETS` — какие классы/расы остаются после каждого ответа.
 - `CLASS_FLOW` / `RACE_FLOW` — какой вопрос задавать для какого набора кандидатов.
 - `CLASSES` — 12 классов: имя, эмодзи, описание.
-- `SUBCLASSES` — подклассы, выбираемые со старта (чародей, жрец, колдун).
-- `SUBRACES` — подрасы (эльф, дварф, полурослик, гном, драконорожденный).
+- `SUBCLASSES` — подклассы, выбираемые со старта (чародей, жрец, колдун, паладин).
+- `SUBRACES` — подрасы (эльф, дварф, полурослик, гном, драконорожденный, тифлинг).
+- `DRAGON_ANCESTORS` — драконий предок чародея с «Драконьей кровью».
 - `RACES` — классическая десятка: имя, описание, портрет, ссылки source/namegen.
 - `ALIGNMENT_OPTIONS` — 9 мировоззрений и вариант «Пока не знаю».
 
